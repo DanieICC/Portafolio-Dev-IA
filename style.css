@@ -1123,7 +1123,8 @@ p {
 }
 
 .tile--about {
-    justify-content: flex-end;
+    /* Ocupa dos filas: el contenido va centrado para no dejar un hueco */
+    justify-content: center;
     font-size: var(--text-base);
     /* El bloque principal lleva un halo para jerarquía visual */
     background:
@@ -2178,6 +2179,8 @@ p {
             "about     about"
             "education languages"
             "learning  question";
+        /* Filas a su altura natural: sin esto se estiran para llenar la diapositiva */
+        align-content: start;
     }
 
     .projects {
