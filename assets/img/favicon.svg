@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Monitor CRT: carcasa, pantalla encendida y base -->
+  <rect x="3" y="4" width="26" height="20" rx="4" fill="#101615"/>
+  <rect x="6.5" y="7.5" width="19" height="13" rx="2" fill="#5AFEDE"/>
+  <rect x="9" y="11" width="7" height="1.6" rx=".8" fill="#03110E"/>
+  <rect x="9" y="14.5" width="11" height="1.6" rx=".8" fill="#03110E" opacity=".6"/>
+  <rect x="11" y="24" width="10" height="4" rx="1.5" fill="#101615"/>
+</svg>

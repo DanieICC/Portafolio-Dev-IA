@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="es" class="no-js" data-phosphor="cyan">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Daniel Cardoza Calderón | Portafolio</title>
+    <meta name="description" content="Portafolio de Daniel Cardoza Calderón, estudiante de Ingeniería Informática. Enciende la computadora para ver sus proyectos.">
+    <meta name="theme-color" content="#04110F">
+    <meta name="color-scheme" content="dark">
+
+    <!-- Open Graph: vista previa al compartir el enlace -->
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="es_MX">
+    <meta property="og:title" content="Daniel Cardoza Calderón | Portafolio">
+    <meta property="og:description" content="Estudiante de Ingeniería Informática. Enciende la computadora para ver mis proyectos.">
+    <meta property="og:image" content="assets/img/og-preview.png">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+
+    <!--
+        Fósforo antes del primer pintado.
+        Va en línea y SIN defer a propósito: corre antes de que el navegador
+        pinte, así el color guardado se aplica desde el primer frame (sin
+        "parpadeo" de otro color). También cambia no-js → js para el CSS.
+    -->
+    <script>
+        (function () {
+            var root = document.documentElement;
+            root.classList.replace("no-js", "js");
+            try {
+                var saved = localStorage.getItem("fosforo");
+                if (saved === "cyan" || saved === "amber" || saved === "green") root.dataset.phosphor = saved;
+            } catch (e) { /* almacenamiento bloqueado: se queda el cian */ }
+        })();
+    </script>
+
+    <link rel="preload" href="assets/fonts/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="assets/fontawesome-free-7.3.1-web/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+
+<body>
+
+<!-- =====================================================================
+     ESCENA 0 · INTRO
+     La computadora 3D "apagada". Al encenderla, la cámara se acerca a la
+     pantalla y el resto del sitio aparece DENTRO del monitor.
+     ===================================================================== -->
+<section class="intro" id="intro" aria-labelledby="intro-title">
+
+    <div class="intro__stage">
+        <!--
+            El src real vive en data-src: script.js decide si cargarlo de
+            inmediato o esperar (redes lentas). disable-zoom evita que la
+            rueda del mouse quede atrapada en el modelo.
+        -->
+        <model-viewer class="workstation" id="workstation"
+            data-src="assets/models/desktop_computer.glb"
+            alt="Computadora de escritorio retro con monitor CRT, en 3D"
+            camera-controls disable-zoom disable-pan
+            touch-action="pan-y"
+            interaction-prompt="none"
+            auto-rotate auto-rotate-delay="0" rotation-per-second="10deg"
+            camera-orbit="200deg 76deg 95%"
+            camera-target="0.27m 0.4m 0.55m"
+            min-camera-orbit="auto 45deg auto"
+            max-camera-orbit="auto 95deg auto"
+            field-of-view="30deg"
+            shadow-intensity="1.2"
+            shadow-softness="0.9"
+            exposure="1.05"
+            interpolation-decay="90">
+        </model-viewer>
+
+        <!-- Red limitada (capa 2 del loader): solo lo muestra script.js -->
+        <div class="model-gate" id="modelGate" hidden>
+            <img class="model-gate__poster" src="assets/img/computadora-poster.png"
+                 alt="" width="537" height="544">
+            <div class="model-gate__panel">
+                <p>Tu conexión parece limitada, así que el modelo 3D no se descargó.</p>
+                <div class="model-gate__actions">
+                    <button class="button button--primary" type="button" id="modelGateLoad">
+                        <i class="fa-solid fa-cube" aria-hidden="true"></i>
+                        Cargar modelo 3D (1.8 MB)
+                    </button>
+                    <button class="button button--ghost" type="button" id="modelGateSkip">Entrar sin 3D</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <header class="intro__head">
+        <h1 class="intro__title" id="intro-title">
+            <span class="intro__name">Daniel Cardoza Calderón</span>
+            <span class="intro__role">Portafolio de Ingeniería Informática</span>
+        </h1>
+    </header>
+
+    <!-- Loader tipo BIOS: el porcentaje es el progreso real de la descarga -->
+    <div class="bios" id="bios" role="status" aria-live="polite">
+        <p class="bios__line">DCC BIOS v26.0</p>
+        <p class="bios__line">Tipografías <span class="bios__ok" id="biosFonts">…</span></p>
+        <p class="bios__line">Visor 3D <span class="bios__ok" id="biosViewer">…</span></p>
+        <p class="bios__line">Modelo <span class="bios__ok" id="biosModel">0%</span></p>
+        <div class="bios__bar"><span class="bios__fill" id="biosFill"></span></div>
+    </div>
+
+    <div class="intro__panel">
+        <p class="intro__lead">Esta computadora guarda mis proyectos. Enciéndela para entrar.</p>
+        <div class="intro__actions">
+            <button class="button button--primary button--power" type="button" data-power="music">
+                <i class="fa-solid fa-power-off" aria-hidden="true"></i>
+                Encender con música
+            </button>
+            <button class="button button--ghost button--power" type="button" data-power="silent">
+                <i class="fa-solid fa-volume-xmark" aria-hidden="true"></i>
+                Encender en silencio
+            </button>
+        </div>
+        <p class="intro__note">
+            <i class="fa-solid fa-music" aria-hidden="true"></i>
+            «TIAN TIAN» de Mili (instrumental). Puedes pausarla cuando quieras.
+        </p>
+    </div>
+
+    <p class="intro__hint" aria-hidden="true">
+        <i class="fa-solid fa-hand-pointer"></i> Arrastra para girar
+    </p>
+</section>
+
+
+<!-- =====================================================================
+     EL MONITOR
+     Todo el sitio vive aquí. inert lo deja fuera del teclado y de los
+     lectores de pantalla mientras está "apagado".
+     ===================================================================== -->
+<div class="monitor" id="monitor" inert>
+    <div class="monitor__screen" id="screen">
+
+        <!-- ===== Menú anclado arriba (OSD del monitor) ===== -->
+        <header class="osd">
+            <p class="osd__brand">
+                <i class="fa-solid fa-desktop" aria-hidden="true"></i>
+                <span>Daniel Cardoza</span>
+            </p>
+
+            <nav class="osd__nav" aria-label="Diapositivas">
+                <button class="osd__menu-toggle" type="button" id="osdToggle"
+                        aria-expanded="false" aria-controls="osdList">
+                    <i class="fa-solid fa-bars" aria-hidden="true"></i>
+                    <span>Índice</span>
+                </button>
+                <!-- Los botones se llenan desde script.js con los títulos de las diapositivas -->
+                <ol class="osd__list" id="osdList"></ol>
+            </nav>
+
+            <div class="osd__pager">
+                <button class="osd__arrow" type="button" id="prevSlide" aria-label="Diapositiva anterior">
+                    <i class="fa-solid fa-chevron-up" aria-hidden="true"></i>
+                </button>
+                <p class="osd__counter" aria-hidden="true">
+                    <span id="slideNumber">01</span><span class="osd__total"> / <span id="slideTotal">06</span></span>
+                </p>
+                <button class="osd__arrow" type="button" id="nextSlide" aria-label="Diapositiva siguiente">
+                    <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Anuncio para lectores de pantalla al cambiar de diapositiva -->
+        <p class="visually-hidden" id="slideAnnouncer" aria-live="polite"></p>
+
+        <!-- ===== Diapositivas ===== -->
+        <main class="deck" id="deck" aria-roledescription="presentación" aria-label="Portafolio">
+
+            <!-- 1 · Inicio -->
+            <section class="slide slide--home" id="inicio" data-title="Inicio" aria-roledescription="diapositiva" aria-labelledby="t-inicio">
+                <div class="slide__inner home">
+                    <div class="home__intro">
+                        <p class="home__prompt" aria-hidden="true">&gt; whoami</p>
+                        <!-- El nombre completo existe siempre (lectores de pantalla y espacio
+                             reservado); la animación de escritura se dibuja encima. -->
+                        <h2 class="home__name" id="t-inicio" tabindex="-1">
+                            <span class="home__name-full">Daniel Cardoza Calderón</span>
+                            <span class="home__name-typed" aria-hidden="true"></span>
+                        </h2>
+                        <p class="home__role">Estudiante de Ingeniería Informática</p>
+                        <p class="home__lead">
+                            Construyo herramientas que resuelven problemas concretos, y antes de
+                            construirlas, investigo el tema hasta entenderlo.
+                        </p>
+                        <div class="home__actions">
+                            <button class="button button--primary" type="button" data-goto="proyectos">Ver proyectos</button>
+                            <button class="button button--ghost" type="button" data-goto="perfil">Conocerme</button>
+                        </div>
+                    </div>
+
+                    <figure class="window home__card">
+                        <figcaption class="window__bar">
+                            <i class="fa-solid fa-file-code" aria-hidden="true"></i>
+                            <span>perfil.json</span>
+                        </figcaption>
+<pre class="code"><code><span class="code__p">{</span>
+  <span class="code__k">"estudia"</span>: <span class="code__s">"Ingeniería Informática"</span>,
+  <span class="code__k">"programa_desde"</span>: <span class="code__n">2021</span>,
+  <span class="code__k">"idiomas"</span>: <span class="code__p">{</span>
+    <span class="code__k">"español"</span>: <span class="code__s">"nativo"</span>,
+    <span class="code__k">"inglés"</span>: <span class="code__s">"C1, TOEFL iBT"</span>
+  <span class="code__p">}</span>,
+  <span class="code__k">"enfoque"</span>: <span class="code__s">"entender el problema
+             antes de construir"</span>
+<span class="code__p">}</span></code></pre>
+                    </figure>
+
+                    <!-- Los números se calculan en script.js; estos son el respaldo sin JS -->
+                    <dl class="stats">
+                        <div class="stat">
+                            <dt class="stat__label">Proyectos</dt>
+                            <dd class="stat__value" data-counter="proyectos">3</dd>
+                        </div>
+                        <div class="stat">
+                            <dt class="stat__label">Habilidades</dt>
+                            <dd class="stat__value" data-counter="habilidades">18</dd>
+                        </div>
+                        <div class="stat">
+                            <dt class="stat__label">Años programando</dt>
+                            <dd class="stat__value" data-counter="anios" data-since="2021">5</dd>
+                        </div>
+                        <div class="stat">
+                            <dt class="stat__label">Inglés, TOEFL iBT</dt>
+                            <dd class="stat__value">C1</dd>
+                        </div>
+                    </dl>
+                </div>
+            </section>
+
+            <!-- 2 · Perfil (bento) -->
+            <section class="slide" id="perfil" data-title="Perfil" aria-roledescription="diapositiva" aria-labelledby="t-perfil">
+                <div class="slide__inner">
+                    <h2 class="slide__title" id="t-perfil" tabindex="-1">Perfil</h2>
+                    <div class="bento">
+                        <article class="tile tile--about">
+                            <h3 class="tile__title">Quién soy</h3>
+                            <p>
+                                Soy Daniel, estudiante de Ingeniería Informática. Programo desde
+                                2021 y en el bachillerato obtuve el título de Técnico en Programación.
+                            </p>
+                            <p>
+                                Me interesan los problemas concretos: un sistema de tickets que una
+                                jefatura necesitaba, una herramienta que ahorra trabajo a un equipo de
+                                traducción, una aplicación que integra una API completa.
+                            </p>
+                        </article>
+
+                        <article class="tile tile--education">
+                            <h3 class="tile__title"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i>Formación</h3>
+                            <ul class="edu-list">
+                                <li class="edu">
+                                    <p class="edu__years">2023 – actualidad</p>
+                                    <p class="edu__name">Ingeniería Informática</p>
+                                </li>
+                                <li class="edu">
+                                    <p class="edu__years">2020 – 2023</p>
+                                    <p class="edu__name">Bachillerato técnico</p>
+                                    <p class="edu__detail">Título de Técnico en Programación</p>
+                                </li>
+                            </ul>
+                        </article>
+
+                        <article class="tile tile--languages">
+                            <h3 class="tile__title"><i class="fa-solid fa-language" aria-hidden="true"></i>Idiomas</h3>
+                            <!-- Saludos en los idiomas con los que trabaja el Conversor de JSONs.
+                                 La lista va duplicada para que el desplazamiento sea un ciclo sin cortes. -->
+                            <div class="marquee" aria-hidden="true">
+                                <p class="marquee__track">
+                                    <span>Hola</span><span>Hello</span><span lang="ko">안녕하세요</span><span lang="ja">こんにちは</span><span lang="zh">你好</span>
+                                    <span>Hola</span><span>Hello</span><span lang="ko">안녕하세요</span><span lang="ja">こんにちは</span><span lang="zh">你好</span>
+                                </p>
+                            </div>
+                            <dl class="lang-list">
+                                <div class="lang"><dt>Español</dt><dd>Nativo</dd></div>
+                                <div class="lang"><dt>Inglés</dt><dd>C1, TOEFL iBT (2025)</dd></div>
+                            </dl>
+                        </article>
+
+                        <article class="tile tile--learning">
+                            <h3 class="tile__title"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>Cómo aprendo</h3>
+                            <p>
+                                Mi pasatiempo favorito son los video ensayos: gente que investiga un
+                                tema a fondo y lo explica con claridad. Intento programar igual:
+                                entender bien el problema antes de construir la solución.
+                            </p>
+                        </article>
+
+                        <article class="tile tile--question">
+                            <h3 class="tile__title">¿Tienes una pregunta?</h3>
+                            <button class="button button--primary" type="button" data-copy="cardozacalderondaniel400@gmail.com">
+                                <i class="fa-regular fa-copy" aria-hidden="true"></i>
+                                <span class="copy-label">Copiar mi correo</span>
+                            </button>
+                        </article>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3 · Habilidades (filtro) -->
+            <section class="slide" id="habilidades" data-title="Habilidades" aria-roledescription="diapositiva" aria-labelledby="t-habilidades">
+                <div class="slide__inner skills">
+                    <div class="skills__head">
+                        <h2 class="slide__title" id="t-habilidades" tabindex="-1">Habilidades</h2>
+                        <p class="slide__lead">Elige una habilidad para ver en qué proyectos la usé.</p>
+                    </div>
+
+                    <div class="skills__groups">
+                        <div class="skill-group">
+                            <h3 class="skill-group__title"><i class="fa-solid fa-code" aria-hidden="true"></i>Lenguajes</h3>
+                            <ul class="chip-list">
+                                <li><button class="chip" type="button" data-skill="html" aria-pressed="false">HTML</button></li>
+                                <li><button class="chip" type="button" data-skill="css" aria-pressed="false">CSS</button></li>
+                                <li><button class="chip" type="button" data-skill="js" aria-pressed="false">JavaScript</button></li>
+                                <li><button class="chip" type="button" data-skill="python" aria-pressed="false">Python</button></li>
+                                <li><button class="chip" type="button" data-skill="java" aria-pressed="false">Java</button></li>
+                                <li><button class="chip" type="button" data-skill="c" aria-pressed="false">C</button></li>
+                                <li><button class="chip" type="button" data-skill="cpp" aria-pressed="false">C++</button></li>
+                                <li><button class="chip" type="button" data-skill="csharp" aria-pressed="false">C#</button></li>
+                                <li><button class="chip" type="button" data-skill="php" aria-pressed="false">PHP</button></li>
+                                <li><button class="chip" type="button" data-skill="ts" aria-pressed="false">TypeScript</button></li>
+                                <li><button class="chip" type="button" data-skill="json" aria-pressed="false">JSON</button></li>
+                            </ul>
+                        </div>
+                        <div class="skill-group">
+                            <h3 class="skill-group__title"><i class="fa-solid fa-database" aria-hidden="true"></i>Bases de datos</h3>
+                            <ul class="chip-list">
+                                <li><button class="chip" type="button" data-skill="mysql" aria-pressed="false">MySQL</button></li>
+                            </ul>
+                        </div>
+                        <div class="skill-group">
+                            <h3 class="skill-group__title"><i class="fa-solid fa-layer-group" aria-hidden="true"></i>Frameworks</h3>
+                            <ul class="chip-list">
+                                <li><button class="chip" type="button" data-skill="angular" aria-pressed="false">Angular</button></li>
+                                <li><button class="chip" type="button" data-skill="flask" aria-pressed="false">Flask</button></li>
+                            </ul>
+                        </div>
+                        <div class="skill-group">
+                            <h3 class="skill-group__title"><i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i>Herramientas</h3>
+                            <ul class="chip-list">
+                                <li><button class="chip" type="button" data-skill="git" aria-pressed="false">Git</button></li>
+                                <li><button class="chip" type="button" data-skill="github" aria-pressed="false">GitHub</button></li>
+                                <li><button class="chip" type="button" data-skill="linux" aria-pressed="false">Linux</button></li>
+                                <li><button class="chip" type="button" data-skill="arduino" aria-pressed="false">Arduino</button></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Resultado del filtro (aria-live lo anuncia) -->
+                    <div class="skills__result" aria-live="polite">
+                        <p class="skills__status" id="skillStatus">Ninguna habilidad seleccionada.</p>
+                        <ul class="skills__matches" id="skillMatches"></ul>
+                        <button class="text-button" type="button" id="skillReset" hidden>Quitar filtro</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4 · Proyectos -->
+            <section class="slide" id="proyectos" data-title="Proyectos" aria-roledescription="diapositiva" aria-labelledby="t-proyectos">
+                <div class="slide__inner">
+                    <h2 class="slide__title" id="t-proyectos" tabindex="-1">Proyectos</h2>
+                    <div class="projects">
+
+                        <!-- data-skills: claves que usa el filtro de habilidades -->
+                        <article class="project" id="p-soportec" data-skills="html css js php mysql">
+                            <button class="project__shot project__shot--contain" type="button"
+                                    data-zoom="assets/img/SoporTec.png" aria-label="Ampliar captura de SoporTec">
+                                <img src="assets/img/SoporTec.png" alt="Bitácora de solicitudes de SoporTec con filtros por estado y área"
+                                     width="1919" height="418" loading="lazy" decoding="async">
+                            </button>
+                            <div class="project__body">
+                                <p class="project__meta"><span class="project__file">soportec/</span><span>2026</span></p>
+                                <h3 class="project__title">SoporTec</h3>
+                                <p class="project__role">Colíder de equipo, por encargo de la Jefatura de Ingeniería Informática</p>
+                                <p class="project__text">
+                                    Sistema de tickets para reportar situaciones que requieren atención en el
+                                    edificio de Informática. Participé en todas las capas, sobre todo en la
+                                    lógica con PHP y JavaScript y en la base de datos MySQL.
+                                </p>
+                                <ul class="tag-list" aria-label="Tecnologías">
+                                    <li class="tag" data-skill="html">HTML</li>
+                                    <li class="tag" data-skill="css">CSS</li>
+                                    <li class="tag" data-skill="js">JavaScript</li>
+                                    <li class="tag" data-skill="php">PHP</li>
+                                    <li class="tag" data-skill="mysql">MySQL</li>
+                                </ul>
+                            </div>
+                        </article>
+
+                        <article class="project" id="p-pokedex" data-skills="angular flask python ts css">
+                            <button class="project__shot" type="button"
+                                    data-zoom="assets/img/PokeApi.png" aria-label="Ampliar captura de la Pokédex">
+                                <img src="assets/img/PokeApi.png" alt="Pokédex con buscador, filtros por región y tipo, y la ficha de Bulbasaur"
+                                     width="806" height="903" loading="lazy" decoding="async">
+                            </button>
+                            <div class="project__body">
+                                <p class="project__meta"><span class="project__file">pokedex/</span><span>2026</span></p>
+                                <h3 class="project__title">Pokédex con PokéAPI</h3>
+                                <p class="project__role">Aplicación web full-stack</p>
+                                <p class="project__text">
+                                    Cada Pokémon tiene su sección, enlazada con su línea evolutiva, y sus
+                                    sprites se alternan a la versión shiny. Un backend en Flask consulta la
+                                    PokéAPI y entrega los datos al frontend en Angular.
+                                </p>
+                                <ul class="tag-list" aria-label="Tecnologías">
+                                    <li class="tag" data-skill="angular">Angular</li>
+                                    <li class="tag" data-skill="flask">Flask</li>
+                                    <li class="tag" data-skill="python">Python</li>
+                                    <li class="tag" data-skill="ts">TypeScript</li>
+                                    <li class="tag" data-skill="css">CSS</li>
+                                </ul>
+                            </div>
+                        </article>
+
+                        <article class="project" id="p-conversor" data-skills="python json">
+                            <!-- Ilustración animada del proceso (un script no tiene interfaz que capturar) -->
+                            <button class="project__shot project__shot--diagram" type="button" id="pipelineReplay"
+                                    aria-label="Repetir la animación del Conversor de JSONs">
+                                <span class="pipeline" id="pipeline" aria-hidden="true">
+                                    <span class="pipeline__inputs">
+                                        <span class="file-chip" style="--i:0">en.json</span>
+                                        <span class="file-chip" style="--i:1">ko.json</span>
+                                        <span class="file-chip" style="--i:2">ja.json</span>
+                                        <span class="file-chip" style="--i:3">zh.json</span>
+                                    </span>
+                                    <span class="pipeline__funnel">
+                                        <i class="fa-solid fa-filter"></i>
+                                        <span class="pipeline__discard">"icon": ""</span>
+                                    </span>
+                                    <span class="pipeline__output">
+                                        <span class="out-file__name">paratranz.json</span>
+                                        <span class="out-entry">
+                                            <span class="out-entry__id">id: 0042 <em>nueva</em></span>
+                                            <span class="out-entry__main">"Start game"</span>
+                                            <span class="out-entry__ctx" lang="ko">게임 시작</span>
+                                            <span class="out-entry__ctx" lang="ja">ゲームスタート</span>
+                                            <span class="out-entry__ctx" lang="zh">开始游戏</span>
+                                        </span>
+                                    </span>
+                                </span>
+                            </button>
+                            <div class="project__body">
+                                <p class="project__meta"><span class="project__file">conversor_json.py</span><span>2025</span></p>
+                                <h3 class="project__title">Conversor de JSONs</h3>
+                                <p class="project__role">Herramienta para un equipo de traducción</p>
+                                <p class="project__text">
+                                    Integra los JSON de localización de un juego (inglés, coreano, japonés y
+                                    chino) en un solo archivo para ParaTranz: el inglés como texto principal y
+                                    los demás idiomas como contexto. Descarta campos vacíos y genera IDs faltantes.
+                                </p>
+                                <ul class="tag-list" aria-label="Tecnologías">
+                                    <li class="tag" data-skill="python">Python</li>
+                                    <li class="tag" data-skill="json">JSON</li>
+                                </ul>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5 · Trayectoria -->
+            <section class="slide" id="trayectoria" data-title="Trayectoria" aria-roledescription="diapositiva" aria-labelledby="t-trayectoria">
+                <div class="slide__inner">
+                    <h2 class="slide__title" id="t-trayectoria" tabindex="-1">Trayectoria</h2>
+                    <!-- Esta lista SÍ es una secuencia en el tiempo, por eso es <ol> -->
+                    <ol class="timeline">
+                        <li class="milestone">
+                            <p class="milestone__year">2020</p>
+                            <h3 class="milestone__title">Bachillerato técnico</h3>
+                            <p class="milestone__text">Empecé el bachillerato con la especialidad de programación.</p>
+                        </li>
+                        <li class="milestone">
+                            <p class="milestone__year">2021</p>
+                            <h3 class="milestone__title">Primeras líneas de código</h3>
+                            <p class="milestone__text">Empecé a programar.</p>
+                        </li>
+                        <li class="milestone">
+                            <p class="milestone__year">2023</p>
+                            <h3 class="milestone__title">Técnico en Programación</h3>
+                            <p class="milestone__text">Obtuve el título técnico y empecé Ingeniería Informática.</p>
+                        </li>
+                        <li class="milestone">
+                            <p class="milestone__year">2025</p>
+                            <h3 class="milestone__title">TOEFL iBT y Conversor de JSONs</h3>
+                            <p class="milestone__text">Certifiqué mi inglés en nivel C1 y escribí el conversor para un equipo de traducción.</p>
+                        </li>
+                        <li class="milestone milestone--now">
+                            <p class="milestone__year">2026</p>
+                            <h3 class="milestone__title">SoporTec y Pokédex</h3>
+                            <p class="milestone__text">Fui colíder de SoporTec y desarrollé la Pokédex full-stack.</p>
+                        </li>
+                    </ol>
+                </div>
+            </section>
+
+            <!-- 6 · Contacto -->
+            <section class="slide" id="contacto" data-title="Contacto" aria-roledescription="diapositiva" aria-labelledby="t-contacto">
+                <div class="slide__inner contact">
+                    <h2 class="contact__title" id="t-contacto" tabindex="-1">Hablemos</h2>
+                    <p class="contact__lead">
+                        Si tienes una pregunta, una propuesta o quieres saber más de algún proyecto,
+                        escríbeme.
+                    </p>
+                    <ul class="contact-list">
+                        <li class="contact-item">
+                            <i class="fa-solid fa-envelope contact-item__icon" aria-hidden="true"></i>
+                            <a class="contact-item__link" href="mailto:cardozacalderondaniel400@gmail.com">cardozacalderondaniel400@gmail.com</a>
+                            <button class="button button--small" type="button" data-copy="cardozacalderondaniel400@gmail.com">
+                                <i class="fa-regular fa-copy" aria-hidden="true"></i>
+                                <span class="copy-label">Copiar</span>
+                            </button>
+                        </li>
+                        <li class="contact-item">
+                            <i class="fa-brands fa-github contact-item__icon" aria-hidden="true"></i>
+                            <a class="contact-item__link" href="https://github.com/DanieICC" target="_blank" rel="noopener">github.com/DanieICC</a>
+                        </li>
+                    </ul>
+
+                    <footer class="credits">
+                        <p>© <span id="currentYear">2026</span> Daniel Cardoza Calderón</p>
+                        <p>
+                            Modelo 3D: <a href="https://sketchfab.com/3d-models/desktop-computer-ce4e4200cf0b472d956c36ab7bb94405" target="_blank" rel="noopener">“Desktop Computer”</a>
+                            de <a href="https://sketchfab.com/GeniusPilot2016" target="_blank" rel="noopener">GeniusPilot2016</a>,
+                            licencia <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.
+                        </p>
+                        <p>Música: «TIAN TIAN» (instrumental) de Mili.</p>
+                    </footer>
+                </div>
+            </section>
+        </main>
+
+        <!-- Capas del CRT: estática (cambio de canal) y vidrio (scanlines, viñeta, reflejo) -->
+        <div class="crt-static" id="crtStatic" aria-hidden="true"></div>
+        <div class="crt-glass" aria-hidden="true"></div>
+    </div>
+
+    <!-- ===== Bisel inferior: botón de contacto anclado abajo y controles ===== -->
+    <footer class="bezel">
+        <p class="bezel__plate" aria-hidden="true">DCC-26</p>
+
+        <div class="bezel__controls">
+            <div class="phosphor" role="group" aria-label="Color del fósforo">
+                <button class="phosphor__knob" type="button" data-phosphor="cyan"  aria-pressed="true"  aria-label="Fósforo cian"></button>
+                <button class="phosphor__knob" type="button" data-phosphor="amber" aria-pressed="false" aria-label="Fósforo ámbar"></button>
+                <button class="phosphor__knob" type="button" data-phosphor="green" aria-pressed="false" aria-label="Fósforo verde"></button>
+            </div>
+
+            <button class="bezel__button" type="button" id="musicToggle" aria-pressed="false" aria-label="Reproducir música">
+                <i class="fa-solid fa-music" aria-hidden="true"></i>
+            </button>
+        </div>
+
+        <!--
+            popover / popovertarget: API nativa. Da gratis el cierre con Esc y con
+            clic fuera; script.js agrega un respaldo para navegadores sin soporte.
+        -->
+        <button class="contact-button" type="button" id="contactButton" popovertarget="contactPanel" aria-label="Abrir contacto">
+            <span class="contact-button__led" aria-hidden="true"></span>
+            <i class="fa-solid fa-envelope" aria-hidden="true"></i>
+            <span class="contact-button__label">Contacto</span>
+        </button>
+    </footer>
+</div>
+
+<!-- Panel de contacto (se abre desde el bisel) -->
+<div class="contact-panel" id="contactPanel" popover role="dialog" aria-labelledby="panel-title">
+    <div class="contact-panel__head">
+        <h2 class="contact-panel__title" id="panel-title">Escríbeme</h2>
+        <button class="icon-button" type="button" popovertarget="contactPanel" popovertargetaction="hide" aria-label="Cerrar contacto">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+    </div>
+    <ul class="contact-list">
+        <li class="contact-item">
+            <i class="fa-solid fa-envelope contact-item__icon" aria-hidden="true"></i>
+            <a class="contact-item__link" href="mailto:cardozacalderondaniel400@gmail.com">cardozacalderondaniel400@gmail.com</a>
+        </li>
+        <li class="contact-item">
+            <button class="button button--small button--block" type="button" data-copy="cardozacalderondaniel400@gmail.com">
+                <i class="fa-regular fa-copy" aria-hidden="true"></i>
+                <span class="copy-label">Copiar correo</span>
+            </button>
+        </li>
+        <li class="contact-item">
+            <i class="fa-brands fa-github contact-item__icon" aria-hidden="true"></i>
+            <a class="contact-item__link" href="https://github.com/DanieICC" target="_blank" rel="noopener">github.com/DanieICC</a>
+        </li>
+    </ul>
+</div>
+
+<!-- Visor de capturas ampliadas -->
+<dialog class="lightbox" id="lightbox" aria-label="Captura ampliada">
+    <button class="icon-button lightbox__close" type="button" id="lightboxClose" aria-label="Cerrar">
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+    </button>
+    <img class="lightbox__img" id="lightboxImg" src="data:," alt="">
+</dialog>
+
+<!-- preload="none": el MP3 (4 MB) solo se descarga si se elige música -->
+<audio id="music" src="assets/music/tian-tian.mp3" preload="none"></audio>
+
+</body>
+</html>
